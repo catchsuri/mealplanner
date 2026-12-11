@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meal Planner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Meal Planner</h1>
+    <nav>
+      <button class="tab active" data-tab="planner">Planner</button>
+      <button class="tab" data-tab="recipes">Recipes</button>
+      <button class="tab" data-tab="grocery">Grocery list</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- PLANNER -->
+    <section id="tab-planner" class="panel active">
+      <div class="week-nav">
+        <button id="prevWeek" class="btn">&larr; Prev</button>
+        <strong id="weekLabel"></strong>
+        <button id="nextWeek" class="btn">Next &rarr;</button>
+        <button id="thisWeek" class="btn ghost">This week</button>
+      </div>
+      <div class="layout">
+        <aside class="sidebar">
+          <h3>Your recipes</h3>
+          <p class="hint">Drag a recipe onto a meal slot, or use the dropdown in a slot.</p>
+          <div id="recipeChips" class="chips"></div>
+        </aside>
+        <div class="calendar-wrap">
+          <table class="calendar" id="calendar"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECIPES -->
+    <section id="tab-recipes" class="panel">
+      <div class="recipes-layout">
+        <div>
+          <div class="row-between">
+            <h2>Recipes</h2>
+            <button id="newRecipe" class="btn primary">+ New recipe</button>
+          </div>
+          <div id="recipeList" class="recipe-list"></div>
+        </div>
+        <form id="recipeForm" class="card form" hidden>
+          <h2 id="formTitle">New recipe</h2>
+          <input type="hidden" id="recipeId" />
+          <label>Name <input id="rName" required placeholder="e.g. Chicken fajitas" /></label>
+          <label>Servings <input id="rServings" type="number" min="1" value="2" /></label>
+
+          <h3>Ingredients</h3>
+          <div id="ingredientRows"></div>
+          <button type="button" id="addIngredient" class="btn ghost">+ Add ingredient</button>
+
+          <label>Steps
+            <textarea id="rSteps" rows="6" placeholder="One step per line"></textarea>
+          </label>
+
+          <div class="form-actions">
+            <button type="button" id="cancelRecipe" class="btn ghost">Cancel</button>
+            <button type="submit" class="btn primary">Save recipe</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- GROCERY -->
+    <section id="tab-grocery" class="panel">
+      <div class="week-nav">
+        <button id="gPrev" class="btn">&larr; Prev</button>
+        <strong id="gWeekLabel"></strong>
+        <button id="gNext" class="btn">Next &rarr;</button>
+      </div>
+      <p class="hint">Tick "Have it" for anything already in your kitchen. It drops off the list and stays marked for future weeks.</p>
+      <div id="groceryList"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
