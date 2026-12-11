@@ -1,6 +1,7 @@
 {
   "name": "Mise Meal Planner",
   "short_name": "Mise",
+  "description": "Plan breakfast, lunch and dinner for the week, then get one grocery list sorted by supermarket aisle. Free, no sign-up, and works offline.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#faf7f0",

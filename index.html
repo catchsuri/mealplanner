@@ -3,8 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Mise · Meal Planner</title>
-  <meta name="description" content="Plan the week's meals and shop from one tidy grocery list." />
+  <title>Free Meal Planner with Automatic Grocery List | Mise</title>
+  <meta name="description" content="Plan breakfast, lunch and dinner for the week, then get one grocery list sorted by supermarket aisle. Free, no sign-up, and works offline." />
+  <link rel="canonical" href="https://mealplanner-seven-xi.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Mise" />
+  <meta property="og:title" content="Free Meal Planner with Automatic Grocery List | Mise" />
+  <meta property="og:description" content="Plan breakfast, lunch and dinner for the week, then get one grocery list sorted by supermarket aisle. Free, no sign-up, and works offline." />
+  <meta property="og:url" content="https://mealplanner-seven-xi.vercel.app/" />
+  <meta property="og:image" content="https://mealplanner-seven-xi.vercel.app/social-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Mise: free meal planner with automatic grocery list" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Mise",
+  "alternateName": "Mise Meal Planner",
+  "url": "https://mealplanner-seven-xi.vercel.app/",
+  "description": "Plan breakfast, lunch and dinner for the week, then get one grocery list sorted by supermarket aisle. Free, no sign-up, and works offline.",
+  "image": "https://mealplanner-seven-xi.vercel.app/social-card.png",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
   <meta name="theme-color" content="#14372b" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon-192.png" />
@@ -15,6 +45,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <noscript><p class="noscript">Mise needs JavaScript to plan meals and build your grocery list.</p></noscript>
   <header class="topbar">
     <a class="brand" href="./"><span class="logo" aria-hidden="true"></span>Mise</a>
     <nav class="tabs">
@@ -30,7 +61,8 @@
 
   <main>
     <div id="welcome" class="welcome" hidden>
-      <h2>Dinner, decided.</h2>
+      <p class="kicker">Dinner, decided.</p>
+      <h1>Free meal planner with automatic grocery list</h1>
       <p>Save your recipes, drop them onto the week and get one grocery list, sorted by aisle.</p>
       <div class="row">
         <button class="btn primary" data-act="demo">Try with demo data</button>
@@ -41,7 +73,7 @@
     <div class="week-bar" id="weekBar">
       <div>
         <p class="eyebrow" id="weekKicker">This week</p>
-        <h1 id="weekLabel"></h1>
+        <h2 id="weekLabel"></h2>
       </div>
       <div class="week-nav">
         <button class="icon-btn" data-act="week" data-step="-1" aria-label="Previous week">‹</button>
@@ -59,11 +91,31 @@
       </div>
       <div id="tray" class="tray"></div>
       <div id="week" class="week"></div>
+
+      <div class="about">
+        <h2>How the meal planner works</h2>
+        <ol class="how">
+          <li><h3>Save your recipes</h3><p>Add each recipe with its ingredients, quantities and steps, or start with the demo recipes.</p></li>
+          <li><h3>Plan the week</h3><p>Put recipes on breakfast, lunch and dinner for each day. Drag them on, tap +, or let auto-fill choose, and set the servings for every meal.</p></li>
+          <li><h3>Shop from one list</h3><p>The grocery list adds up every ingredient, merges duplicates and units, and groups items by supermarket aisle. Mark what you already have at home.</p></li>
+        </ol>
+        <h2>Common questions</h2>
+        <h3>Is it free?</h3>
+        <p>Yes. There is nothing to pay and no account to create.</p>
+        <h3>Where are my recipes stored?</h3>
+        <p>In your own browser, on your own device. They are not synced between devices, and clearing your browser's site data erases them.</p>
+        <h3>How are quantities combined?</h3>
+        <p>Weights add up in grams or kilograms and volumes in millilitres, litres or spoons. A weight and a volume of the same ingredient are shown side by side.</p>
+        <h3>Does it work offline?</h3>
+        <p>Yes. After your first visit it opens without a connection, and you can add it to your phone's home screen.</p>
+        <h3>Can I share my shopping list?</h3>
+        <p>Yes. Share it from your phone, copy it as text, or print it.</p>
+      </div>
     </section>
 
     <section id="tab-recipes" class="panel">
       <div class="page-head">
-        <h1>Recipes</h1>
+        <h2>Recipes</h2>
         <button class="btn primary" data-act="new-recipe">+ New recipe</button>
       </div>
       <div class="filters">

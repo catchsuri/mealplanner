@@ -123,7 +123,7 @@ function renderRecipes() {
     <article class="recipe-card">
       <button class="cover" style="--hue:${hue(r)}" data-act="cook" data-id="${esc(r.id)}" aria-label="Open ${esc(r.name)}">${esc(r.emoji || '🍽️')}</button>
       <div class="body">
-        <h2>${esc(r.name)}</h2>
+        <h3>${esc(r.name)}</h3>
         <div class="meta">${r.minutes ? `⏱ ${esc(r.minutes)} min · ` : ''}Serves ${esc(r.servings)} · ${r.ingredients.length} ingredient${r.ingredients.length === 1 ? '' : 's'}</div>
         <div class="actions">
           <button class="btn small primary" data-act="cook" data-id="${esc(r.id)}">Cook</button>
@@ -345,7 +345,7 @@ function renderCook() {
   const text = steps[i] || 'No steps saved for this recipe yet.';
   const scale = cooking.servings / (r.servings || 1);
   $('#cook').innerHTML = `<div class="cook-wrap">
-    <div class="sheet-head"><h1>${esc(r.emoji || '🍽️')} ${esc(r.name)}</h1><button class="icon-btn" data-act="close" aria-label="Close">×</button></div>
+    <div class="sheet-head"><h2>${esc(r.emoji || '🍽️')} ${esc(r.name)}</h2><button class="icon-btn" data-act="close" aria-label="Close">×</button></div>
     <div class="cook-grid">
       <div class="cook-ings">
         <h3>Ingredients</h3>
