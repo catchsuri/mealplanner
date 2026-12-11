@@ -78,4 +78,14 @@ assert.deepEqual(findTimers('Bake 20-25 mins'), [1200]);
 assert.deepEqual(findTimers('Rest for 1.5 hours'), [5400]);
 assert.deepEqual(findTimers('Add 2 eggs'), []);
 
+// Demo recipes use known units, and every ingredient lands in a real aisle
+const { SAMPLES } = require('./samples.js');
+const { UNITS } = require('./logic.js');
+for (const r of SAMPLES) {
+  for (const i of r.ingredients) {
+    assert.ok(UNITS[i.unit], `${r.name}: ${i.unit}`);
+    assert.notEqual(guessAisle(i.name), 'Other', `${r.name}: ${i.name}`);
+  }
+}
+
 console.log('All tests passed.');

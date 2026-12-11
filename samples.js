@@ -24,6 +24,24 @@ const SAMPLES = [
   ['Greek salad', '🥗', 15, [1], 2,
     '3 piece tomatoes|1 piece cucumber|0.5 piece red onion|150 g feta|2 tbsp olive oil|1 tsp oregano',
     'Chop the vegetables.\nTop with the feta, oil and oregano.'],
+  ['Banana pancakes', '🥞', 20, [0], 2,
+    '2 piece banana|2 piece eggs|120 g flour|150 ml milk|1 tsp baking powder|2 tbsp maple syrup|10 g butter',
+    'Mash the bananas, then whisk in the eggs, milk, flour and baking powder.\nFry spoonfuls in butter for 2 minutes on each side.\nServe with maple syrup.'],
+  ['Mango yogurt smoothie', '🥭', 5, [0], 2,
+    '2 piece mango|250 g yogurt|200 ml milk|1 tbsp honey',
+    'Peel and chop the mango.\nBlend everything for 1 minute.'],
+  ['Chicken rice', '🍗', 50, [1, 2], 4,
+    '4 piece chicken thighs|300 g rice|30 g ginger|4 piece garlic|1 piece cucumber|3 tbsp soy sauce|1 tbsp sesame oil|600 ml chicken stock',
+    'Poach the chicken with ginger for 30 minutes.\nFry the garlic and rice for 2 minutes, add stock and cook for 18 minutes.\nSlice the chicken and cucumber, and dress with soy sauce and sesame oil.'],
+  ['Prawn noodle stir-fry', '🍜', 20, [1, 2], 2,
+    '200 g noodles|250 g prawns|1 piece red pepper|100 g mushroom|3 piece spring onion|2 tbsp oyster sauce|1 tbsp soy sauce',
+    'Soak the noodles for 5 minutes.\nStir-fry the prawns for 3 minutes, then add the vegetables for 4 minutes.\nToss with the noodles and sauces.'],
+  ['Beef tacos', '🌮', 30, [2], 4,
+    '500 g beef mince|8 piece tortilla|1 piece onion|2 piece tomatoes|1 piece lettuce|100 g cheddar|2 tsp cumin|2 tsp paprika|1 piece lime',
+    'Fry the onion for 3 minutes, add the beef and spices and cook for 10 minutes.\nChop the tomatoes and lettuce.\nWarm the tortillas, fill and squeeze over lime.'],
+  ['Mushroom risotto', '🍄', 40, [2], 4,
+    '320 g risotto rice|300 g mushroom|1 piece onion|2 piece garlic|1 l vegetable stock|50 g parmesan|20 g butter',
+    'Fry the onion, garlic and mushrooms for 8 minutes.\nStir in the rice, then add the hot stock a ladle at a time for 20 minutes.\nFinish with butter and parmesan and rest for 2 minutes.'],
 ].map(([name, emoji, minutes, meals, servings, ingredients, steps], i) => ({
   id: `sample-${i + 1}`,
   name, emoji, minutes, meals, servings, steps,
@@ -32,3 +50,5 @@ const SAMPLES = [
     return { name: item, qty: Number(qty), unit, aisle: '' };
   }),
 }));
+
+if (typeof module !== 'undefined') module.exports = { SAMPLES };

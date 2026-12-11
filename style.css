@@ -92,6 +92,7 @@ main { max-width: 1440px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 32px) 6
 .welcome .btn { background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .35); color: #fff; }
 .welcome .btn.primary { background: #fff; border-color: #fff; color: #14372b; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.foot { text-align: center; margin-top: 32px; }
 
 .week-bar, .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
 .eyebrow { margin: 0 0 2px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--coral); }
@@ -203,7 +204,7 @@ label input, label textarea { margin-top: 4px; color: var(--ink); }
 
 .toast {
   position: fixed; inset: auto auto 24px 50%; translate: -50% 0; margin: 0; border: 0; border-radius: 999px;
-  padding: 10px 18px; background: #14261e; color: #fff; box-shadow: 0 10px 30px rgb(0 0 0 / .3); max-width: 92vw;
+  padding: 10px 18px; background: #14261e; color: #fff; box-shadow: 0 10px 30px rgb(0 0 0 / .3); width: max-content; max-width: 92vw;
 }
 .toast:popover-open { display: flex; align-items: center; gap: 14px; }
 .toast button { border: 0; background: none; color: #ffb59b; font-weight: 700; padding: 0; }
@@ -214,6 +215,7 @@ label input, label textarea { margin-top: 4px; color: var(--ink); }
     position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; justify-content: space-around; border-radius: 0;
     border-width: 1px 0 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
   }
+  .tab { flex: 1; min-width: 0; padding: 7px 4px; }
   main { padding-bottom: 96px; }
   .week { grid-template-columns: 1fr; }
   .toast { bottom: 84px; }
@@ -225,7 +227,7 @@ label input, label textarea { margin-top: 4px; color: var(--ink); }
 
 @media print {
   :root, :root[data-theme="dark"] { color-scheme: light; --bg: #fff; --card: #fff; --ink: #000; --muted: #333; --line: #ccc; --accent: #000; }
-  .topbar, .toolbar, .extra-form, .progress-card, .week-nav, .welcome, .aisle.at-home, .toast, .item button { display: none !important; }
+  .topbar, .toolbar, .foot, .extra-form, .progress-card, .week-nav, .welcome, .aisle.at-home, .toast, .item button { display: none !important; }
   main { padding: 0; }
   .aisles { columns: 2; }
   .aisle { box-shadow: none; }

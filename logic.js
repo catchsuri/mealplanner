@@ -23,7 +23,7 @@ const AISLE_HINTS = [
   ['Bakery', 'bread|tortilla|bun|pita|bagel|wrap|roll'],
   ['Produce', 'lettuce|onion|garlic|tomato|apple|banana|carrot|spinach|lemon|lime|potato|basil|cilantro|coriander|parsley|avocado|cucumber|ginger|herb|fruit|vegetable|mushroom|broccoli|zucchini|courgette|celery|pepper|chilli|chili|pea|berry|strawberry|blueberry|orange|mango|cabbage|kale'],
   ['Beverages', 'juice|water|coffee|tea|soda|wine|beer'],
-  ['Pantry & Dry Goods', 'rice|pasta|spaghetti|noodle|bean|lentil|oat|cereal|honey|nut|quinoa|couscous'],
+  ['Pantry & Dry Goods', 'rice|pasta|spaghetti|noodle|bean|lentil|oat|cereal|honey|syrup|nut|quinoa|couscous'],
 ].map(([aisle, words]) => [new RegExp(`\\b(?:${words})\\b`), aisle]);
 
 // Key used to merge ingredients: lower case, single spaces, last word singular.

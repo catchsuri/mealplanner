@@ -12,6 +12,10 @@ supermarket aisle with duplicates and units merged.
 - **Cook mode**: one step at a time, with timers and the screen kept awake.
 - **Installable, works offline**.
 
+## Demo data
+
+**Load demo data** at the bottom of any screen adds 14 sample recipes, fills last week and this week, and starts a shopping list. It only fills gaps, and it can be undone from the message that appears.
+
 ## Basics
 
 - **Recipes**: name, servings, ingredients (quantity, unit, aisle) and steps.

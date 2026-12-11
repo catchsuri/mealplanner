@@ -224,6 +224,32 @@ function renderPicker() {
     : `<div class="empty">${recipes.length ? 'No recipes match.' : 'Add a recipe first, on the Recipes tab.'}</div>`;
 }
 
+/* ---------- demo data ---------- */
+// Adds the sample recipes, fills last week and this week, and sets up a shop in
+// progress. It only fills gaps, so your own entries stay.
+function loadDemo() {
+  const before = JSON.stringify({ recipes, plans, pantry: [...pantry], got, extras });
+  recipes.push(...structuredClone(SAMPLES.filter(s => !recipeById(s.id))));
+  const demo = SAMPLES.map(s => recipeById(s.id));
+  // different starting points so the two weeks are not the same
+  plans[weekKey(-1)] = autoFill(plans[weekKey(-1)] || {}, [...demo].reverse(), () => 0);
+  plans[weekKey(0)] = autoFill(plans[weekKey(0)] || {}, demo, () => 0);
+  ['olive oil', 'rice', 'honey'].forEach(name => pantry.add(norm(name)));
+  const week = weekKey(0);
+  if (!extras[week]?.length) {
+    extras[week] = ['Kitchen roll', 'Dish soap', 'Coffee'].map(name => ({ id: uid(), name }));
+  }
+  if (!got[week]?.length) got[week] = ['banana', 'milk', 'egg'];
+  weekOffset = 0;
+  commit();
+  toast('Demo data loaded.', () => {
+    const old = JSON.parse(before);
+    ({ recipes, plans, got, extras } = old);
+    pantry = new Set(old.pantry);
+    commit();
+  });
+}
+
 /* ---------- recipe editor ---------- */
 let editingId = '';
 
@@ -430,11 +456,7 @@ const actions = {
     setPlan(next, `Copied ${added} meal${added === 1 ? '' : 's'}.`);
   },
   'clear-week': () => { if (Object.keys(plan()).length) setPlan({}, 'Week cleared.'); },
-  samples: () => {
-    recipes.push(...structuredClone(SAMPLES.filter(s => !recipeById(s.id))));
-    commit();
-    toast('Sample recipes added. Try Auto-fill week.');
-  },
+  demo: loadDemo,
   'new-recipe': () => openEditor(null),
   edit: d => openEditor(recipeById(d.id)),
   delete: d => deleteRecipe(d.id),
