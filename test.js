@@ -1,6 +1,6 @@
 // Run with: node test.js
 const assert = require('node:assert/strict');
-const { norm, guessAisle, buildGrocery, isoDate, mondayOf } = require('./logic.js');
+const { norm, guessAisle, buildGrocery, autoFill, findTimers, isoDate, mondayOf } = require('./logic.js');
 
 const recipe = (id, ...ings) => ({
   id,
@@ -56,5 +56,26 @@ assert.equal(list(recipe('a', ['milk', 1, 'l', 'Other']))[0].aisle, 'Other');
 assert.equal(isoDate(mondayOf(0, new Date(2026, 11, 11))), '2026-12-07');
 assert.equal(isoDate(mondayOf(0, new Date(2026, 11, 13, 23, 59))), '2026-12-07');
 assert.equal(isoDate(mondayOf(1, new Date(2026, 11, 28))), '2027-01-04');
+
+// Servings scale quantities; version 1 slots (a bare id) still count once
+const soup = { ...recipe('s', ['carrot', 2, 'piece']), servings: 2 };
+assert.equal(buildGrocery({ '0-0': { id: 's', servings: 6 } }, [soup])[0].amount, '6 pcs');
+assert.equal(buildGrocery({ '0-0': 's' }, [soup])[0].amount, '2 pcs');
+
+// Auto-fill keeps meals, respects what a recipe suits and spreads repeats
+const book = [{ id: 'b', meals: [0], servings: 1 }, { id: 'x', meals: [1, 2], servings: 2 }, { id: 'y', meals: [2], servings: 4 }];
+const week = autoFill({ '0-0': { id: 'y', servings: 9 } }, book, () => 0);
+assert.deepEqual(week['0-0'], { id: 'y', servings: 9 });
+assert.equal(Object.keys(week).length, 21);
+for (let d = 1; d < 7; d++) assert.equal(week[`${d}-0`].id, 'b');
+for (let d = 0; d < 7; d++) assert.equal(week[`${d}-1`].id, 'x');
+assert.ok(Object.values(week).filter(s => s.id === 'y').length > 1);
+assert.deepEqual(autoFill({}, []), {});
+
+// Timers
+assert.deepEqual(findTimers('Fry for 1 minute, then simmer for 12 minutes.'), [60, 720]);
+assert.deepEqual(findTimers('Bake 20-25 mins'), [1200]);
+assert.deepEqual(findTimers('Rest for 1.5 hours'), [5400]);
+assert.deepEqual(findTimers('Add 2 eggs'), []);
 
 console.log('All tests passed.');

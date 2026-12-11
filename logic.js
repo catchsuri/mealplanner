@@ -56,14 +56,21 @@ function formatAmount(family, base, spoonsOnly) {
   return round(base) >= 1000 ? `${round(base / 1000)} l` : `${round(base)} ml`;
 }
 
-// plan: { slot: recipeId }. Returns one item per ingredient name.
+// A slot holds { id, servings }; version 1 stored the recipe id alone.
+function slotOf(value) {
+  return typeof value === 'string' ? { id: value } : value;
+}
+
+// plan: { slot: { id, servings } }. Returns one item per ingredient name.
 function buildGrocery(plan, recipes) {
   const byId = new Map(recipes.map(r => [r.id, r]));
   const items = new Map();
 
-  for (const rid of Object.values(plan || {})) {
-    const r = byId.get(rid);
+  for (const value of Object.values(plan || {})) {
+    const slot = slotOf(value);
+    const r = byId.get(slot.id);
     if (!r) continue;
+    const scale = slot.servings && r.servings ? slot.servings / r.servings : 1;
     for (const ing of r.ingredients) {
       const key = norm(ing.name);
       if (!key) continue;
@@ -77,7 +84,7 @@ function buildGrocery(plan, recipes) {
       const qty = Number(ing.qty) || 0;
       if (qty <= 0) continue;
       const [family, factor] = UNITS[ing.unit] || UNITS.piece;
-      item.totals[family] = (item.totals[family] || 0) + qty * factor;
+      item.totals[family] = (item.totals[family] || 0) + qty * factor * scale;
       if (family === 'vol' && ing.unit !== 'tsp' && ing.unit !== 'tbsp') item.spoonsOnly = false;
     }
   }
@@ -91,6 +98,40 @@ function buildGrocery(plan, recipes) {
       .map(f => formatAmount(f, totals[f], spoonsOnly))
       .join(' + '),
   }));
+}
+
+// Fills the empty slots of a week. Picks, among recipes that suit the meal, one
+// of those used least so far. Returns a new plan; existing meals are kept.
+function autoFill(plan, recipes, random = Math.random) {
+  const result = { ...plan };
+  const used = new Map(recipes.map(r => [r.id, 0]));
+  for (const value of Object.values(result)) {
+    const { id } = slotOf(value);
+    if (used.has(id)) used.set(id, used.get(id) + 1);
+  }
+  for (let day = 0; day < 7; day++) {
+    for (let meal = 0; meal < 3; meal++) {
+      const key = `${day}-${meal}`;
+      if (result[key]) continue;
+      const suited = recipes.filter(r => !r.meals?.length || r.meals.includes(meal));
+      if (!suited.length) continue;
+      const least = Math.min(...suited.map(r => used.get(r.id)));
+      const choices = suited.filter(r => used.get(r.id) === least);
+      const r = choices[Math.floor(random() * choices.length)];
+      result[key] = { id: r.id, servings: r.servings };
+      used.set(r.id, least + 1);
+    }
+  }
+  return result;
+}
+
+// Seconds for each duration named in a recipe step. A range gives its lower end.
+function findTimers(step) {
+  const pattern = /(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*\d+)?[\s-]*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b/gi;
+  return [...String(step).matchAll(pattern)].map(([, n, word]) => {
+    const unit = word[0].toLowerCase();
+    return Math.round(Number(n) * (unit === 'h' ? 3600 : unit === 'm' ? 60 : 1));
+  });
 }
 
 // Local calendar date. toISOString() would give the previous day east of UTC.
@@ -108,5 +149,5 @@ function mondayOf(offsetWeeks, today = new Date()) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { AISLES, UNITS, norm, guessAisle, buildGrocery, isoDate, mondayOf };
+  module.exports = { AISLES, UNITS, round, norm, guessAisle, slotOf, buildGrocery, autoFill, findTimers, isoDate, mondayOf };
 }

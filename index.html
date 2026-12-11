@@ -2,86 +2,136 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Meal Planner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mise · Meal Planner</title>
+  <meta name="description" content="Plan the week's meals and shop from one tidy grocery list." />
+  <meta name="theme-color" content="#14372b" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script>
+    try { const t = localStorage.getItem('mp.theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="topbar">
-    <h1>Meal Planner</h1>
-    <nav>
-      <button class="tab active" data-tab="planner">Planner</button>
-      <button class="tab" data-tab="recipes">Recipes</button>
-      <button class="tab" data-tab="grocery">Grocery list</button>
+    <a class="brand" href="./"><span class="logo" aria-hidden="true"></span>Mise</a>
+    <nav class="tabs">
+      <button class="tab active" data-tab="planner"><span aria-hidden="true">🗓️</span> Plan</button>
+      <button class="tab" data-tab="recipes"><span aria-hidden="true">📖</span> Recipes</button>
+      <button class="tab" data-tab="grocery"><span aria-hidden="true">🛒</span> Shop <em id="badge" hidden></em></button>
     </nav>
+    <div class="top-actions">
+      <button id="install" class="btn ghost" hidden>Install</button>
+      <button id="theme" class="icon-btn" aria-label="Switch light or dark theme">◐</button>
+    </div>
   </header>
 
   <main>
-    <!-- PLANNER -->
+    <div id="welcome" class="welcome" hidden>
+      <h2>Dinner, decided.</h2>
+      <p>Save your recipes, drop them onto the week and get one grocery list, sorted by aisle.</p>
+      <div class="row">
+        <button class="btn primary" data-act="samples">Try with sample recipes</button>
+        <button class="btn" data-act="new-recipe">Add my own</button>
+      </div>
+    </div>
+
+    <div class="week-bar" id="weekBar">
+      <div>
+        <p class="eyebrow" id="weekKicker">This week</p>
+        <h1 id="weekLabel"></h1>
+      </div>
+      <div class="week-nav">
+        <button class="icon-btn" data-act="week" data-step="-1" aria-label="Previous week">‹</button>
+        <button class="btn" data-act="today">Today</button>
+        <button class="icon-btn" data-act="week" data-step="1" aria-label="Next week">›</button>
+      </div>
+    </div>
+
     <section id="tab-planner" class="panel active">
-      <div class="week-nav">
-        <button id="prevWeek" class="btn">&larr; Prev</button>
-        <strong id="weekLabel"></strong>
-        <button id="nextWeek" class="btn">Next &rarr;</button>
-        <button id="thisWeek" class="btn ghost">This week</button>
+      <div class="toolbar">
+        <button class="btn primary" data-act="autofill">✨ Auto-fill week</button>
+        <button class="btn" data-act="copy-week">Copy last week</button>
+        <button class="btn ghost" data-act="clear-week">Clear</button>
+        <span class="summary" id="weekSummary"></span>
       </div>
-      <div class="layout">
-        <aside class="sidebar">
-          <h3>Your recipes</h3>
-          <p class="hint">Drag a recipe onto a meal slot, or use the dropdown in a slot.</p>
-          <div id="recipeChips" class="chips"></div>
-        </aside>
-        <div class="calendar-wrap">
-          <table class="calendar" id="calendar"></table>
-        </div>
-      </div>
+      <div id="tray" class="tray"></div>
+      <div id="week" class="week"></div>
     </section>
 
-    <!-- RECIPES -->
     <section id="tab-recipes" class="panel">
-      <div class="recipes-layout">
-        <div>
-          <div class="row-between">
-            <h2>Recipes</h2>
-            <button id="newRecipe" class="btn primary">+ New recipe</button>
-          </div>
-          <div id="recipeList" class="recipe-list"></div>
-        </div>
-        <form id="recipeForm" class="card form" hidden>
-          <h2 id="formTitle">New recipe</h2>
-          <input type="hidden" id="recipeId" />
-          <label>Name <input id="rName" required placeholder="e.g. Chicken fajitas" /></label>
-          <label>Servings <input id="rServings" type="number" min="1" value="2" /></label>
-
-          <h3>Ingredients</h3>
-          <div id="ingredientRows"></div>
-          <button type="button" id="addIngredient" class="btn ghost">+ Add ingredient</button>
-
-          <label>Steps
-            <textarea id="rSteps" rows="6" placeholder="One step per line"></textarea>
-          </label>
-
-          <div class="form-actions">
-            <button type="button" id="cancelRecipe" class="btn ghost">Cancel</button>
-            <button type="submit" class="btn primary">Save recipe</button>
-          </div>
-        </form>
+      <div class="page-head">
+        <h1>Recipes</h1>
+        <button class="btn primary" data-act="new-recipe">+ New recipe</button>
       </div>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Search recipes or ingredients" aria-label="Search recipes" />
+        <div class="pills" id="pills"></div>
+      </div>
+      <div id="recipeGrid" class="recipe-grid"></div>
     </section>
 
-    <!-- GROCERY -->
     <section id="tab-grocery" class="panel">
-      <div class="week-nav">
-        <button id="gPrev" class="btn">&larr; Prev</button>
-        <strong id="gWeekLabel"></strong>
-        <button id="gNext" class="btn">Next &rarr;</button>
+      <div id="progress" class="progress-card"></div>
+      <form id="extraForm" class="extra-form">
+        <input id="extraName" placeholder="Add an item, e.g. kitchen roll" aria-label="Add your own item" maxlength="80" />
+        <button class="btn primary">Add</button>
+      </form>
+      <div class="toolbar">
+        <button class="btn" data-act="share">Share list</button>
+        <button class="btn" data-act="copy-list">Copy</button>
+        <button class="btn" data-act="print">Print</button>
       </div>
-      <p class="hint">Tick "Have it" for anything already in your kitchen. It drops off the list and stays marked for future weeks. Untick it to bring it back.</p>
-      <div id="groceryList"></div>
+      <div id="groceryList" class="aisles"></div>
     </section>
   </main>
 
+  <dialog id="picker" class="sheet">
+    <div class="sheet-head">
+      <h2 id="pickerTitle">Add a meal</h2>
+      <button class="icon-btn" data-act="close" aria-label="Close">×</button>
+    </div>
+    <input id="pickerSearch" type="search" placeholder="Search recipes" aria-label="Search recipes" />
+    <div id="pickerList" class="picker-list"></div>
+  </dialog>
+
+  <dialog id="editor" class="sheet wide">
+    <form id="recipeForm">
+      <div class="sheet-head">
+        <h2 id="formTitle">New recipe</h2>
+        <button type="button" class="icon-btn" data-act="close" aria-label="Close">×</button>
+      </div>
+      <div class="fields">
+        <label class="emoji-field">Icon <input id="rEmoji" maxlength="4" /></label>
+        <label class="grow">Name <input id="rName" required placeholder="e.g. Chicken fajitas" /></label>
+        <label>Servings <input id="rServings" type="number" min="1" max="50" /></label>
+        <label>Minutes <input id="rMinutes" type="number" min="0" max="1000" /></label>
+      </div>
+      <fieldset class="checks">
+        <legend>Good for (used by auto-fill; none means any meal)</legend>
+        <label><input type="checkbox" name="meal" value="0" /> Breakfast</label>
+        <label><input type="checkbox" name="meal" value="1" /> Lunch</label>
+        <label><input type="checkbox" name="meal" value="2" /> Dinner</label>
+      </fieldset>
+      <h3>Ingredients</h3>
+      <div id="ingredientRows"></div>
+      <button type="button" class="btn ghost" data-act="add-ingredient">+ Add ingredient</button>
+      <label>Steps <textarea id="rSteps" rows="6" placeholder="One step per line. Times such as “10 minutes” become timers."></textarea></label>
+      <div class="sheet-foot">
+        <button type="button" class="btn ghost" data-act="close">Cancel</button>
+        <button class="btn primary">Save recipe</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="cook" class="cook"></dialog>
+
+  <div id="toast" class="toast" popover="manual" role="status"></div>
+
   <script src="logic.js"></script>
+  <script src="samples.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
