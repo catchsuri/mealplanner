@@ -9,7 +9,7 @@ supermarket aisle with duplicates and units merged.
 - **Recipes**: name, servings, ingredients (quantity, unit, aisle) and steps.
 - **Weekly planner**: drag a recipe onto a slot, or pick it from the slot's dropdown (works on touch screens).
 - **Auto grocery list**: ingredients across the week are merged by name, units are converted (g/kg/oz/lb, ml/l/tsp/tbsp/cup) and grouped by aisle.
-- **Pantry**: tick "Have it" on items you already own. They drop off the list and stay ticked for future weeks.
+- **Pantry**: tick "Have it" on items you already own. They drop off the list (into "Already at home") and stay ticked for future weeks.
 
 ## Run locally
 
@@ -33,6 +33,8 @@ and per browser. Clearing site data erases it.
 
 ```
 index.html   markup and tabs
+logic.js     units, aisles and grocery aggregation
+test.js      tests for logic.js: node test.js
 style.css    styling (responsive)
-app.js       state, planner, recipes, grocery aggregation
+app.js       state, planner, recipes, grocery list
 ```

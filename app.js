@@ -2,28 +2,6 @@
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MEALS = ['Breakfast', 'Lunch', 'Dinner'];
-const AISLES = ['Produce', 'Meat & Seafood', 'Dairy & Eggs', 'Bakery', 'Pantry & Dry Goods',
-  'Spices & Baking', 'Frozen', 'Beverages', 'Other'];
-
-// unit -> [family, factor to base unit (g for mass, ml for volume, pieces for count)]
-const UNITS = {
-  g: ['mass', 1], kg: ['mass', 1000], oz: ['mass', 28.35], lb: ['mass', 453.6],
-  ml: ['vol', 1], l: ['vol', 1000], tsp: ['vol', 4.93], tbsp: ['vol', 14.79], cup: ['vol', 236.6],
-  piece: ['count', 1],
-};
-const UNIT_OPTIONS = ['g', 'kg', 'oz', 'lb', 'ml', 'l', 'tsp', 'tbsp', 'cup', 'piece'];
-
-// Keyword guess for aisle when the user hasn't picked one. Order matters (first match wins).
-const AISLE_HINTS = [
-  [/bell pepper|lettuce|onion|garlic|tomato|apple|banana|carrot|spinach|lemon|lime|potato|basil|cilantro|parsley|avocado|cucumber|ginger|herb|fruit|vegetable/, 'Produce'],
-  [/chicken|beef|pork|fish|salmon|lamb|bacon|sausage|shrimp|mince|turkey/, 'Meat & Seafood'],
-  [/milk|cheese|butter|yogh?urt|cream|egg/, 'Dairy & Eggs'],
-  [/bread|tortilla|bun|pita|bagel/, 'Bakery'],
-  [/frozen|ice cream|peas/, 'Frozen'],
-  [/salt|black pepper|cumin|paprika|cinnamon|oregano|spice|chilli|chili|sugar|flour|baking|vanilla|yeast/, 'Spices & Baking'],
-  [/juice|water|coffee|tea|soda|wine|beer/, 'Beverages'],
-  [/rice|pasta|noodle|bean|lentil|oil|vinegar|sauce|stock|oats|cereal|honey|tin|can\b/, 'Pantry & Dry Goods'],
-];
 
 const KEY = { recipes: 'mp.recipes.v1', plans: 'mp.plans.v1', pantry: 'mp.pantry.v1' };
 
@@ -46,24 +24,6 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
-function norm(name) {
-  let n = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
-  if (n.length > 3 && n.endsWith('s') && !n.endsWith('ss')) n = n.slice(0, -1); // eggs -> egg
-  return n;
-}
-function guessAisle(name) {
-  const n = norm(name);
-  for (const [re, aisle] of AISLE_HINTS) if (re.test(n)) return aisle;
-  return 'Other';
-}
-function mondayOf(offsetWeeks) {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  const diff = (d.getDay() + 6) % 7; // Monday = 0
-  d.setDate(d.getDate() - diff + offsetWeeks * 7);
-  return d;
-}
-function isoDate(d) { return d.toISOString().slice(0, 10); }
 function weekLabel(monday) {
   const sun = new Date(monday); sun.setDate(sun.getDate() + 6);
   const f = d => d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
@@ -71,7 +31,6 @@ function weekLabel(monday) {
 }
 function weekPlan(key) { return plans[key] || (plans[key] = {}); }
 function recipeById(id) { return recipes.find(r => r.id === id); }
-function round(n) { return Math.round(n * 100) / 100; }
 
 /* ---------- tabs ---------- */
 document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
@@ -181,8 +140,11 @@ function renderRecipes() {
     <div class="recipe-card" draggable="true" data-recipe="${r.id}">
       <strong>${esc(r.name)}</strong>
       <div class="meta">Serves ${esc(r.servings)} · ${r.ingredients.length} ingredient${r.ingredients.length === 1 ? '' : 's'}</div>
-      <ul>${r.ingredients.slice(0, 4).map(i => `<li>${esc(i.qty)} ${esc(i.unit === 'piece' ? '' : i.unit)} ${esc(i.name)}</li>`).join('')}
-        ${r.ingredients.length > 4 ? `<li>…and ${r.ingredients.length - 4} more</li>` : ''}</ul>
+      <details>
+        <summary>Ingredients and steps</summary>
+        <ul>${r.ingredients.map(i => `<li>${esc(i.qty || '')} ${esc(i.unit === 'piece' || !i.qty ? '' : i.unit)} ${esc(i.name)}</li>`).join('')}</ul>
+        ${r.steps ? `<ol>${r.steps.split('\n').filter(s => s.trim()).map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
+      </details>
       <div class="actions">
         <button class="btn small" data-edit="${r.id}">Edit</button>
         <button class="btn small danger" data-delete="${r.id}">Delete</button>
@@ -212,7 +174,7 @@ function ingRowHTML(ing = { name: '', qty: '', unit: 'g', aisle: '' }) {
   const aisleOpts = AISLES.map(a => `<option ${a === ing.aisle ? 'selected' : ''}>${a}</option>`).join('');
   return `<div class="ing-row">
       <input data-f="name" placeholder="Ingredient" value="${esc(ing.name)}" />
-      <input data-f="qty" type="number" step="any" min="0" placeholder="Qty" value="${esc(ing.qty)}" />
+      <input data-f="qty" type="number" step="any" min="0" placeholder="Qty" value="${esc(ing.qty || '')}" />
       <select data-f="unit">${unitOpts}</select>
       <select data-f="aisle"><option value="">Auto aisle</option>${aisleOpts}</select>
       <button type="button" title="Remove" data-remove>×</button>
@@ -266,63 +228,38 @@ form.addEventListener('submit', e => {
 });
 
 /* ---------- grocery list ---------- */
-function buildGrocery(key) {
-  const plan = plans[key] || {};
-  const totals = new Map(); // "name|family" -> entry
-
-  for (const rid of Object.values(plan)) {
-    const r = recipeById(rid);
-    if (!r) continue;
-    for (const ing of r.ingredients) {
-      const name = norm(ing.name);
-      if (!name) continue;
-      const [family, factor] = UNITS[ing.unit] || UNITS.piece;
-      const k = name + '|' + family;
-      let e = totals.get(k);
-      if (!e) {
-        e = { name: ing.name.trim(), family, base: 0, aisle: '', key: name };
-        totals.set(k, e);
-      }
-      e.base += (Number(ing.qty) || 0) * factor;
-      // Keep an explicit aisle choice if any recipe made one
-      if (ing.aisle && ing.aisle !== 'Other') e.aisle = ing.aisle;
-    }
-  }
-
-  return [...totals.values()].map(e => {
-    let qty = e.base, unit = 'pcs';
-    if (e.family === 'mass') { unit = qty >= 1000 ? 'kg' : 'g'; qty = unit === 'kg' ? qty / 1000 : qty; }
-    if (e.family === 'vol') { unit = qty >= 1000 ? 'l' : 'ml'; qty = unit === 'l' ? qty / 1000 : qty; }
-    return { ...e, qty: round(qty), unit, aisle: e.aisle || guessAisle(e.name) };
-  });
-}
-
 function renderGrocery() {
   const monday = mondayOf(groceryOffset);
-  const key = isoDate(monday);
   document.getElementById('gWeekLabel').textContent = weekLabel(monday);
 
-  const items = buildGrocery(key);
+  const items = buildGrocery(plans[isoDate(monday)], recipes)
+    .sort((a, b) => a.name.localeCompare(b.name));
   const container = document.getElementById('groceryList');
   if (!items.length) {
     container.innerHTML = '<div class="empty">Nothing planned for this week yet. Add meals in the Planner.</div>';
     return;
   }
 
-  const byAisle = {};
-  items.forEach(it => (byAisle[it.aisle] ||= []).push(it));
+  const row = it => {
+    const have = pantry.has(it.key);
+    return `<div class="item ${have ? 'have' : ''}">
+      <span class="name">${esc(it.name)}</span>
+      <span class="qty">${esc(it.amount)}</span>
+      <label><input type="checkbox" data-have="${esc(it.key)}" aria-label="Have ${esc(it.name)}" ${have ? 'checked' : ''}/> Have it</label>
+    </div>`;
+  };
+  const section = (title, rows, cls = '') =>
+    `<div class="aisle ${cls}"><h3>${esc(title)}</h3>${rows.map(row).join('')}</div>`;
 
-  container.innerHTML = AISLES.filter(a => byAisle[a]).map(aisle => `
-    <div class="aisle">
-      <h3>${esc(aisle)}</h3>
-      ${byAisle[aisle].sort((a, b) => a.name.localeCompare(b.name)).map(it => {
-        const have = pantry.has(it.key);
-        return `<div class="item ${have ? 'have' : ''}">
-          <label><input type="checkbox" data-have="${esc(it.key)}" ${have ? 'checked' : ''}/> ${esc(it.name)}</label>
-          <span class="qty">${it.qty ? esc(it.qty) + ' ' + esc(it.unit) : ''}</span>
-        </div>`;
-      }).join('')}
-    </div>`).join('');
+  const needed = items.filter(it => !pantry.has(it.key));
+  const atHome = items.filter(it => pantry.has(it.key));
+  container.innerHTML =
+    (needed.length
+      ? AISLES.map(a => [a, needed.filter(it => it.aisle === a)])
+        .filter(([, rows]) => rows.length)
+        .map(([a, rows]) => section(a, rows)).join('')
+      : '<div class="empty">You already have everything for this week.</div>')
+    + (atHome.length ? section('Already at home', atHome, 'at-home') : '');
 }
 
 document.getElementById('groceryList').addEventListener('change', e => {
